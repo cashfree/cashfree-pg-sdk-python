@@ -40,7 +40,10 @@ class ReconEntityDataInner(BaseModel):
     customer_details: Optional[ReconEntityDataInnerCustomerDetails] = None
     payment_details: Optional[ReconEntityDataInnerPaymentDetails] = None
     settlement_details: Optional[ReconEntityDataInnerSettlementDetails] = None
-    dispute_details: Optional[ReconEntityDataInnerDisputeDetails] = None
+    # The recon API also sends an empty array for entries without a dispute.
+    dispute_details: Optional[
+        Union[ReconEntityDataInnerDisputeDetails, Annotated[List[Any], Field(max_length=0, strict=True)]]
+    ] = None
     refund_details: Optional[ReconEntityDataInnerRefundDetails] = None
     __properties = ["event_details", "order_details", "customer_details", "payment_details", "settlement_details", "dispute_details", "refund_details"]
 
@@ -94,7 +97,7 @@ class ReconEntityDataInner(BaseModel):
         if self.settlement_details:
             _dict['settlement_details'] = self.settlement_details.to_dict()
         # override the default output from pydantic by calling `to_dict()` of dispute_details
-        if self.dispute_details:
+        if isinstance(self.dispute_details, ReconEntityDataInnerDisputeDetails):
             _dict['dispute_details'] = self.dispute_details.to_dict()
         # override the default output from pydantic by calling `to_dict()` of refund_details
         if self.refund_details:
@@ -116,7 +119,7 @@ class ReconEntityDataInner(BaseModel):
             "customer_details": ReconEntityDataInnerCustomerDetails.from_dict(obj.get("customer_details")) if obj.get("customer_details") is not None else None,
             "payment_details": ReconEntityDataInnerPaymentDetails.from_dict(obj.get("payment_details")) if obj.get("payment_details") is not None else None,
             "settlement_details": ReconEntityDataInnerSettlementDetails.from_dict(obj.get("settlement_details")) if obj.get("settlement_details") is not None else None,
-            "dispute_details": ReconEntityDataInnerDisputeDetails.from_dict(obj.get("dispute_details")) if obj.get("dispute_details") is not None else None,
+            "dispute_details": obj.get("dispute_details"),
             "refund_details": ReconEntityDataInnerRefundDetails.from_dict(obj.get("refund_details")) if obj.get("refund_details") is not None else None
         })
         return _obj
