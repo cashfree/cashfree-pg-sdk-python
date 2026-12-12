@@ -23,6 +23,7 @@ from datetime import date, datetime
 from pydantic import validate_arguments, ValidationError, Field, StrictStr, StrictBytes, StrictInt, StrictFloat, StrictBool, field_validator, BaseModel
 from typing import Any, Dict, List, Optional, Tuple, Union
 from typing_extensions import Annotated
+from cashfree_pg.models.order_customer_phone import OrderCustomerPhone
 
 class CustomerDetails(BaseModel):
     """
@@ -30,7 +31,7 @@ class CustomerDetails(BaseModel):
     """
     customer_id: Annotated[str, Field(min_length=3, strict=True, max_length=50)] = Field(description="A unique identifier for the customer. Use alphanumeric values only.")
     customer_email: Optional[Annotated[str, Field(min_length=3, strict=True, max_length=100)]] = Field(default=None, description="Customer email address.")
-    customer_phone: Annotated[str, Field(min_length=10, strict=True, max_length=10)] = Field(description="Customer phone number. To accommodate international phone numbers, ensure the number is prefixed with a '+' to override the 10-digit limitation.")
+    customer_phone: OrderCustomerPhone = Field(description="Customer phone number. To accommodate international phone numbers, ensure the number is prefixed with a '+' to override the 10-digit limitation.")
     customer_name: Optional[Annotated[str, Field(min_length=3, strict=True, max_length=100)]] = Field(default=None, description="Name of the customer.")
     customer_bank_account_number: Optional[Annotated[str, Field(min_length=3, strict=True, max_length=20)]] = Field(default=None, description="Customer's bank account number. This field is required only if you want to perform a bank account check (TPV).")
     customer_bank_ifsc: Optional[StrictStr] = Field(default=None, description="Customer's bank IFSC. Required if you want to do a bank account check (TPV).")
